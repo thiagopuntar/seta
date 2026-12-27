@@ -109,6 +109,44 @@ test("cadastra um atleta com nome e comentários", async ({ page }) => {
   await expect(page.getByText("Treina aos sábados")).toBeVisible();
 });
 
+test("gerencia tipos de treino pelo menu do avatar", async ({ page }) => {
+  let types = [{ id: "type-1", name: "Técnica", comments: "Fundamentos" }];
+  await page.route("**/rest/v1/training_types**", async (route) => {
+    const method = route.request().method();
+    const url = new URL(route.request().url());
+    if (method === "POST") {
+      const body = route.request().postDataJSON() as { name: string; comments: string };
+      const item = { id: "type-2", ...body }; types.push(item);
+      await route.fulfill({ status: 201, json: item }); return;
+    }
+    if (method === "PATCH") {
+      const id = url.searchParams.get("id")?.replace("eq.", "");
+      const body = route.request().postDataJSON() as { name: string; comments: string };
+      types = types.map((item) => item.id === id ? { ...item, ...body } : item);
+      await route.fulfill({ status: 200, json: types.find((item) => item.id === id) }); return;
+    }
+    if (method === "DELETE") {
+      const id = url.searchParams.get("id")?.replace("eq.", ""); types = types.filter((item) => item.id !== id);
+      await route.fulfill({ status: 204 }); return;
+    }
+    await route.fulfill({ json: types });
+  });
+  await signIn(page);
+  await page.getByRole("button", { name: "Abrir menu da conta" }).click();
+  await page.getByRole("link", { name: "Tipos de treino" }).click();
+  await expect(page.getByText("Técnica")).toBeVisible();
+  await page.getByLabel("Nome", { exact: true }).fill("Preparação física");
+  await page.getByRole("button", { name: "Adicionar tipo" }).click();
+  await expect(page.getByText("Preparação física")).toBeVisible();
+  await page.getByRole("button", { name: "Editar" }).first().click();
+  await page.getByLabel("Nome", { exact: true }).fill("Técnica avançada");
+  await page.getByRole("button", { name: "Salvar alterações" }).click();
+  await expect(page.getByText("Técnica avançada")).toBeVisible();
+  page.once("dialog", (dialog) => void dialog.accept());
+  await page.getByRole("button", { name: "Excluir" }).last().click();
+  await expect(page.getByText("Preparação física")).toHaveCount(0);
+});
+
 
 test("abre os detalhes do atleta e permite iniciar um treino", async ({ page }) => {
   await signIn(page);

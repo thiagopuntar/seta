@@ -16,6 +16,7 @@ function getErrorMessage(error: unknown): string {
 }
 
 export function AthleteDirectory() {
+  const [isAvatarMenuOpen, setIsAvatarMenuOpen] = useState(false);
   const [supabase] = useState(() => {
     try {
       return { client: getSupabaseBrowserClient(), configurationError: "" };
@@ -178,7 +179,7 @@ export function AthleteDirectory() {
         </div>
         <div className="header-actions">
           <span className="athlete-count" aria-label={`${athletes.length} atletas`}>{athletes.length}</span>
-          <button className="sign-out-button" onClick={() => void handleSignOut()} type="button">Sair</button>
+          <div className="avatar-menu-wrap"><button aria-expanded={isAvatarMenuOpen} aria-label="Abrir menu da conta" className="account-avatar" onClick={() => setIsAvatarMenuOpen((open) => !open)} type="button">{getInitials(session.user.email ?? "Conta")}</button>{isAvatarMenuOpen && <div className="avatar-menu"><Link href="/training-types" onClick={() => setIsAvatarMenuOpen(false)}>Tipos de treino</Link><button onClick={() => void handleSignOut()} type="button">Sair</button></div>}</div>
         </div>
       </header>
 

@@ -30,6 +30,12 @@ export interface Database {
         };
         Relationships: [];
       };
+      training_types: {
+        Row: { comments: string; created_at: string; id: string; name: string; owner_id: string; updated_at: string };
+        Insert: { comments?: string; created_at?: string; id?: string; name: string; owner_id?: string; updated_at?: string };
+        Update: { comments?: string; created_at?: string; id?: string; name?: string; owner_id?: string; updated_at?: string };
+        Relationships: [];
+      };
       athlete_weeks: {
         Row: {
           arrows_volume: number;
