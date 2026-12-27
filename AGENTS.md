@@ -21,6 +21,7 @@
 - Write a concise commit message using the Conventional Commits format (`type(scope): summary` when a scope is useful). Commit without asking for confirmation; report the message and any files left unstaged.
 
 ## Quality
+- After every implementation, add or update unit and end-to-end tests for the changed behavior. Review the existing relevant tests to confirm they still cover the current behavior; fix tests that have become invalid or are failing because of the implementation.
 - Before finishing any task that changes the project, run the full verification suite:
   - `npm run lint`
   - `npm run typecheck`

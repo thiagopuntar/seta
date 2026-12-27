@@ -26,14 +26,17 @@ async function mockSupabase(page: Page) {
   const authResponse = { ...session, user };
   await page.route("**/auth/v1/token?grant_type=password", (route) => route.fulfill({ json: authResponse }));
   await page.route("**/auth/v1/signup", (route) => route.fulfill({ json: authResponse }));
-  let athleteWeek: { arrows_volume: number } | null = null;
+  const athleteWeeks = new Map<string, { arrows_volume: number }>();
   await page.route("**/rest/v1/athlete_weeks**", async (route) => {
+    const requestUrl = new URL(route.request().url());
+    const startDate = requestUrl.searchParams.get("start_date")?.replace(/^eq\./, "") ?? "";
     if (route.request().method() === "POST") {
-      const body = route.request().postDataJSON() as { arrows_volume: number };
-      athleteWeek = { arrows_volume: body.arrows_volume };
-      await route.fulfill({ status: 201, json: { ...body, id: "week-1" } });
+      const body = route.request().postDataJSON() as { arrows_volume: number; start_date: string };
+      athleteWeeks.set(body.start_date, { arrows_volume: body.arrows_volume });
+      await route.fulfill({ status: 201, json: { ...body, id: `week-${body.start_date}` } });
       return;
     }
+    const athleteWeek = athleteWeeks.get(startDate);
     await route.fulfill({ json: athleteWeek ? [athleteWeek] : [] });
   });
   await page.route("**/rest/v1/athletes**", async (route) => {
@@ -139,6 +142,7 @@ test("abre os detalhes do atleta e permite iniciar um treino", async ({ page }) 
   await expect(page.getByRole("navigation", { name: "Navegação entre semanas" })).toHaveCSS("position", "fixed");
   await page.getByRole("button", { name: "Próxima semana" }).click();
   await expect(page.locator(".week-label")).not.toHaveText(displayedWeek ?? "");
+  await expect(page.getByRole("button", { name: "Definir meta semanal de flechas" })).toHaveText(/1\.000 flechas/);
   const nextWeek = await page.locator(".week-label").textContent();
   await page.getByRole("button", { name: "Semana anterior" }).click();
   await expect(page.locator(".week-label")).toHaveText(displayedWeek ?? "");
@@ -157,4 +161,34 @@ test("abre os detalhes do atleta e permite iniciar um treino", async ({ page }) 
   await page.getByRole("button", { name: "Fechar" }).click();
   await page.getByRole("button", { name: /^Adicionar treino da manhã de Seg \d{2}$/ }).click();
   await expect(page.getByRole("dialog").getByRole("heading", { name: "Adicionar Treinamento" })).toBeVisible();
+});
+
+test("mantém uma meta independente para cada semana", async ({ page }) => {
+  await signIn(page);
+  await page.getByRole("link", { name: "Abrir detalhes de Mariana Costa" }).click();
+  const goalButton = page.getByRole("button", { name: "Definir meta semanal de flechas" });
+  await expect(goalButton).toHaveText(/1\.000 flechas/);
+
+  await goalButton.click();
+  await page.getByRole("spinbutton", { name: "Volume semanal" }).fill("850");
+  await page.getByRole("button", { name: "Salvar meta" }).click();
+  await expect(goalButton).toHaveText(/850 flechas/);
+
+  await page.getByRole("button", { name: "Próxima semana" }).click();
+  await expect(goalButton).toHaveText(/1\.000 flechas/);
+  await page.getByRole("button", { name: "Semana anterior" }).click();
+  await expect(goalButton).toHaveText(/850 flechas/);
+});
+
+test("informa quando não consegue salvar a meta semanal", async ({ page }) => {
+  await signIn(page);
+  await page.getByRole("link", { name: "Abrir detalhes de Mariana Costa" }).click();
+  await page.getByRole("button", { name: "Definir meta semanal de flechas" }).click();
+  await page.route("**/rest/v1/athlete_weeks**", (route) => route.fulfill({
+    status: 500,
+    json: { message: "Falha simulada" },
+  }));
+  await page.getByRole("button", { name: "Salvar meta" }).click();
+  await expect(page.locator(".form-error[role='alert']")).toHaveText("Não foi possível salvar a meta. Tente novamente.");
+  await expect(page.getByRole("dialog")).toBeVisible();
 });
