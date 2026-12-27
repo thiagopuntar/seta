@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
+import Link from "next/link";
 import { filterAthletesByName, type Athlete } from "@/domain/athlete";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -194,9 +195,12 @@ export function AthleteDirectory() {
         ) : searchResult.athletes.length ? (
           <ul className="athlete-list" aria-label="Atletas encontrados">
             {searchResult.athletes.map((athlete) => (
-              <li className="athlete-row" key={athlete.id}>
-                <span className="avatar" aria-hidden="true">{getInitials(athlete.name)}</span>
-                <span className="athlete-copy"><span className="athlete-name">{athlete.name}</span><span className="athlete-comment">{athlete.comments || "Nenhum comentário"}</span></span>
+              <li key={athlete.id}>
+                <Link aria-label={`Abrir detalhes de ${athlete.name}`} className="athlete-row" href={`/athletes/${athlete.id}`}>
+                  <span className="avatar" aria-hidden="true">{getInitials(athlete.name)}</span>
+                  <span className="athlete-copy"><span className="athlete-name">{athlete.name}</span><span className="athlete-comment">{athlete.comments || "Nenhum comentário"}</span></span>
+                  <svg aria-hidden="true" className="athlete-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg>
+                </Link>
               </li>
             ))}
           </ul>

@@ -30,6 +30,47 @@ export interface Database {
         };
         Relationships: [];
       };
+      athlete_weeks: {
+        Row: {
+          arrows_volume: number;
+          athlete_id: string;
+          created_at: string;
+          end_date: string;
+          id: string;
+          start_date: string;
+          updated_at: string;
+          week_number: number;
+        };
+        Insert: {
+          arrows_volume?: number;
+          athlete_id: string;
+          created_at?: string;
+          end_date: string;
+          id?: string;
+          start_date: string;
+          updated_at?: string;
+          week_number: number;
+        };
+        Update: {
+          arrows_volume?: number;
+          athlete_id?: string;
+          created_at?: string;
+          end_date?: string;
+          id?: string;
+          start_date?: string;
+          updated_at?: string;
+          week_number?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "athlete_weeks_athlete_id_fkey";
+            columns: ["athlete_id"];
+            isOneToOne: false;
+            referencedRelation: "athletes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;

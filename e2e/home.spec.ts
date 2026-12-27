@@ -26,6 +26,16 @@ async function mockSupabase(page: Page) {
   const authResponse = { ...session, user };
   await page.route("**/auth/v1/token?grant_type=password", (route) => route.fulfill({ json: authResponse }));
   await page.route("**/auth/v1/signup", (route) => route.fulfill({ json: authResponse }));
+  let athleteWeek: { arrows_volume: number } | null = null;
+  await page.route("**/rest/v1/athlete_weeks**", async (route) => {
+    if (route.request().method() === "POST") {
+      const body = route.request().postDataJSON() as { arrows_volume: number };
+      athleteWeek = { arrows_volume: body.arrows_volume };
+      await route.fulfill({ status: 201, json: { ...body, id: "week-1" } });
+      return;
+    }
+    await route.fulfill({ json: athleteWeek ? [athleteWeek] : [] });
+  });
   await page.route("**/rest/v1/athletes**", async (route) => {
     if (route.request().method() === "POST") {
       const body = route.request().postDataJSON() as { name: string; comments: string };
@@ -34,7 +44,10 @@ async function mockSupabase(page: Page) {
       await route.fulfill({ status: 201, json: created });
       return;
     }
-    await route.fulfill({ json: athletes });
+    const requestUrl = new URL(route.request().url());
+    const athleteFilter = requestUrl.searchParams.get("id");
+    const visibleAthletes = athleteFilter ? athletes.filter((athlete) => athlete.id === athleteFilter.replace(/^eq\./, "")) : athletes;
+    await route.fulfill({ json: visibleAthletes });
   });
 }
 
@@ -91,4 +104,57 @@ test("cadastra um atleta com nome e comentários", async ({ page }) => {
   await page.getByRole("button", { name: "Salvar atleta" }).click();
   await expect(page.getByText("Joana Silva")).toBeVisible();
   await expect(page.getByText("Treina aos sábados")).toBeVisible();
+});
+
+
+test("abre os detalhes do atleta e permite iniciar um treino", async ({ page }) => {
+  await signIn(page);
+  await page.getByRole("link", { name: "Abrir detalhes de Mariana Costa" }).click();
+  await expect(page.locator(".week-label")).toHaveText(/^\d{2} a \d{2} [A-Z][a-z]{2}$/);
+  const mondayHeading = page.getByRole("heading", { name: /^Seg \d{2}/ });
+  await expect(mondayHeading).toBeVisible();
+  await expect(mondayHeading).toHaveCSS("position", "sticky");
+  await expect(mondayHeading).toHaveCSS("top", "66px");
+  await expect(page.getByRole("heading", { name: /^Sáb \d{2}/ })).toBeVisible();
+  const displayedWeek = await page.locator(".week-label").textContent();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  await expect(page.getByRole("button", { name: "Definir meta semanal de flechas" })).toHaveText(/1\.000 flechas/);
+  await page.getByRole("button", { name: "Definir meta semanal de flechas" }).click();
+  const volumeInput = page.getByRole("spinbutton", { name: "Volume semanal" });
+  await expect(volumeInput).toBeFocused();
+  await expect(volumeInput).toHaveValue("1000");
+  const goalModal = page.getByRole("dialog");
+  await expect(goalModal).toHaveCSS("animation-name", "modal-sheet-in");
+  await expect.poll(async () => {
+    const box = await goalModal.boundingBox();
+    return box ? Math.round(box.y + box.height) : null;
+  }).toBe(844);
+  await page.getByRole("button", { name: "Aumentar 10 flechas" }).click();
+  await page.getByRole("button", { name: "Aumentar 10 flechas" }).click();
+  await page.getByRole("button", { name: "Diminuir 10 flechas" }).click();
+  await expect(volumeInput).toHaveValue("1010");
+  await page.getByRole("button", { name: "Salvar meta" }).click();
+  await expect(page.getByRole("button", { name: "Definir meta semanal de flechas" })).toHaveText(/1\.010 flechas/);
+  await expect(page.getByRole("navigation", { name: "Navegação entre semanas" })).toHaveCSS("position", "fixed");
+  await page.getByRole("button", { name: "Próxima semana" }).click();
+  await expect(page.locator(".week-label")).not.toHaveText(displayedWeek ?? "");
+  const nextWeek = await page.locator(".week-label").textContent();
+  await page.getByRole("button", { name: "Semana anterior" }).click();
+  await expect(page.locator(".week-label")).toHaveText(displayedWeek ?? "");
+  await page.locator(".week-days").evaluate((element) => {
+    element.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1, pointerType: "touch", clientX: 320, clientY: 400 }));
+    element.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 1, pointerType: "touch", clientX: 120, clientY: 405 }));
+  });
+  await expect(page.locator(".week-label")).not.toHaveText(displayedWeek ?? "");
+  await page.getByRole("button", { name: "Semana anterior" }).click();
+  await expect(page.locator(".week-label")).toHaveText(displayedWeek ?? "");
+  expect(nextWeek).not.toBe(displayedWeek);
+  await expect(page.getByRole("button", { name: "Nenhum treino definido" }).first()).toBeVisible();
+
+  await page.getByRole("button", { name: "Nenhum treino definido" }).first().click();
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "Adicionar Treinamento" })).toBeVisible();
+  await page.getByRole("button", { name: "Fechar" }).click();
+  await page.getByRole("button", { name: /^Adicionar treino da manhã de Seg \d{2}$/ }).click();
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "Adicionar Treinamento" })).toBeVisible();
 });

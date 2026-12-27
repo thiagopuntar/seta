@@ -46,7 +46,10 @@ h1 { margin: 0; color: var(--white); font-size: 22px; line-height: 1.2; letter-s
 .clear-search { width: 32px; height: 36px; flex: none; border: 0; background: transparent; color: #68766d; font-size: 25px; cursor: pointer; }
 .search-hint { margin: 9px 20px 14px; color: #808b83; font-size: 11px; }
 .athlete-list { margin: 0; padding: 0; list-style: none; }
-.athlete-row { min-height: 78px; padding: 12px 18px; display: flex; align-items: center; gap: 13px; position: relative; }
+.athlete-row { min-height: 78px; padding: 12px 18px; display: flex; align-items: center; gap: 13px; position: relative; color: inherit; text-decoration: none; transition: background .15s ease; }
+.athlete-row:active { background: #f5f7f4; }
+.athlete-row:focus-visible { outline: 3px solid #8aac98; outline-offset: -3px; }
+.athlete-chevron { width: 20px; height: 20px; flex: none; fill: none; stroke: #98a49b; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
 .athlete-row::after { position: absolute; right: 0; bottom: 0; left: 76px; height: 1px; background: var(--line); content: ""; }
 .avatar { width: 46px; height: 46px; display: grid; place-items: center; flex: none; border-radius: 50%; background: #e8f0ea; color: var(--green-700); font-size: 14px; font-weight: 800; }
 .athlete-copy { min-width: 0; display: flex; flex: 1; flex-direction: column; gap: 5px; }
@@ -76,6 +79,82 @@ h2 { margin: 0; color: var(--green-950); font-size: 23px; letter-spacing: -.03em
 .form-actions button { min-height: 48px; padding: 0 17px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
 .cancel-button { border: 1px solid #dce3dc; background: var(--white); color: #435047; }
 .save-button { border: 1px solid var(--green-700); background: var(--green-700); color: var(--white); }
+
+.detail-shell { min-height: 100vh; min-height: 100svh; padding-bottom: calc(32px + env(safe-area-inset-bottom)); background: var(--paper); }
+.detail-topbar { min-height: 58px; padding: calc(8px + env(safe-area-inset-top)) 16px 8px; display: flex; align-items: center; gap: 12px; background: var(--green-950); color: white; }
+.detail-back { width: 42px; height: 42px; display: grid; place-items: center; flex: none; border: 1px solid #547567; border-radius: 50%; color: white; }
+.detail-back svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+.detail-athlete { min-width: 0; overflow: hidden; font-size: 15px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.week-header { position: sticky; z-index: 3; top: 0; min-height: 66px; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); background: rgb(255 255 255 / 96%); box-shadow: 0 3px 12px rgb(16 43 35 / 4%); backdrop-filter: blur(10px); }
+.week-heading { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.week-label { margin: 0; color: var(--green-950); font-size: 18px; font-weight: 800; letter-spacing: -.025em; }
+.week-goal-button { min-height: 40px; padding: 0 10px; display: flex; align-items: center; gap: 7px; border: 1px solid #e2e9e3; border-radius: 9px; background: #f8faf7; color: #53685a; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.week-goal-button:disabled { opacity: .6; cursor: wait; }
+.week-goal-button:focus-visible { outline: 3px solid #8aac98; outline-offset: 2px; }
+.week-goal-button svg { width: 15px; height: 15px; flex: none; fill: none; stroke: #728879; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+.week-days { padding: 14px 14px 92px; display: flex; flex-direction: column; gap: 12px; touch-action: pan-y; }
+.day-card { border: 1px solid var(--line); border-radius: 13px; background: white; box-shadow: 0 3px 12px rgb(16 43 35 / 3%); }
+.day-title { position: sticky; z-index: 2; top: 66px; margin: 0; padding: 15px 16px 12px; border-radius: 12px 12px 0 0; background: white; color: var(--green-950); font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
+.day-title span { margin-left: 7px; color: #8a968d; font-size: 11px; font-weight: 500; letter-spacing: 0; }
+.training-period { margin: 0 12px; padding: 11px 2px 13px; border-top: 1px solid #eef0ed; }
+.period-heading { min-height: 36px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+.period-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; }
+.period-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+.period-morning .period-icon { background: #fff8e8; color: #bd8415; }
+.period-afternoon .period-icon { background: #f1f4ff; color: #6577b3; }
+.period-add { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid #dce5de; border-radius: 10px; background: white; color: var(--green-700); cursor: pointer; transition: background .15s ease, transform .15s ease; }
+.period-add:active { transform: scale(.95); background: #f2f6f2; }
+.period-add:focus-visible, .training-empty:focus-visible, .detail-back:focus-visible, .training-close:focus-visible { outline: 3px solid #8aac98; outline-offset: 2px; }
+.period-add svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 2; }
+.training-empty { width: 100%; min-height: 118px; padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px dashed #e0e6e0; border-radius: 10px; background: #fbfcfa; color: #6c796f; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+.training-empty:hover { border-color: #b9cbbb; background: #f7faf6; }
+.training-empty svg { width: 42px; height: 42px; fill: none; stroke: #8ca696; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.45; }
+.training-empty span { margin-top: 8px; color: #5e6e63; font-size: 13px; font-weight: 600; }
+.training-modal-backdrop { position: fixed; z-index: 10; inset: 0; padding: 0; display: grid; align-items: end; justify-items: center; background: rgb(10 25 19 / 54%); animation: modal-backdrop-in 180ms ease-out both; }
+.training-modal { width: min(100%, 480px); min-height: 190px; padding: 24px 20px calc(22px + env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; background: white; box-shadow: 0 -8px 36px rgb(0 0 0 / 16%); animation: modal-sheet-in 260ms cubic-bezier(.2,.8,.2,1) both; }
+.training-modal-heading { display: flex; align-items: center; justify-content: space-between; }
+.training-modal-heading h2 { font-size: 22px; }
+.week-goal-modal { min-height: 0; }
+.week-goal-modal .training-modal-heading { margin-bottom: 24px; }
+.volume-input-wrap { display: flex; align-items: stretch; gap: 8px; }
+.volume-input-wrap input { width: 100%; min-width: 0; height: 56px; padding: 0 14px; border: 1px solid #cfdacf; border-radius: 9px; outline: none; background: white; color: var(--green-950); font-size: 25px; font-weight: 700; }
+.volume-input-wrap input:focus { border-color: var(--green-700); box-shadow: 0 0 0 3px rgb(32 99 76 / 10%); }
+.volume-input-wrap input::-webkit-inner-spin-button, .volume-input-wrap input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.volume-input-wrap input[type=number] { appearance: textfield; }
+.volume-stepper { width: 48px; display: flex; flex: none; flex-direction: column; gap: 5px; }
+.volume-stepper button { min-height: 25px; flex: 1; display: grid; place-items: center; border: 1px solid #dfe7e0; border-radius: 7px; background: #f8faf7; color: #587160; cursor: pointer; }
+.volume-stepper button:disabled { opacity: .45; cursor: default; }
+.volume-stepper button:focus-visible { outline: 3px solid #8aac98; outline-offset: 1px; }
+.volume-stepper svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+.volume-help { margin: 8px 0 19px; color: var(--muted); font-size: 12px; }
+.week-goal-modal .form-actions { padding-top: 0; }
+.week-goal-modal .form-actions button { width: 100%; }
+.training-close { width: 40px; height: 40px; border: 0; border-radius: 50%; background: #f1f3f0; color: #536158; font-size: 26px; cursor: pointer; }
+.week-navigation { position: fixed; z-index: 4; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; width: 104px; height: 48px; padding: 4px; display: flex; align-items: center; justify-content: space-between; border: 1px solid rgb(224 231 225 / 90%); border-radius: 25px; background: rgb(255 255 255 / 94%); box-shadow: 0 4px 18px rgb(16 43 35 / 13%); transform: translateX(-50%); backdrop-filter: blur(12px); }
+.week-navigation-button { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: #52675a; cursor: pointer; transition: background .15s ease, color .15s ease; }
+.week-navigation-button:hover, .week-navigation-button:active { background: #eff4ef; color: var(--green-700); }
+.week-navigation-button:focus-visible { outline: 3px solid #8aac98; outline-offset: 1px; }
+.week-navigation-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.detail-loading { min-height: 60vh; display: grid; place-items: center; color: var(--muted); }
+@keyframes modal-backdrop-in {
+  from { background-color: rgb(10 25 19 / 0%); }
+  to { background-color: rgb(10 25 19 / 54%); }
+}
+@keyframes modal-sheet-in {
+  from { opacity: .75; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .training-modal-backdrop, .training-modal { animation-duration: .01ms; }
+}
+@media (min-width: 681px) {
+  .detail-shell { max-width: 680px; margin: 0 auto; box-shadow: 0 0 36px rgb(16 43 35 / 5%); }
+  .week-days { padding-right: 22px; padding-left: 22px; gap: 14px; }
+  .training-period { margin-right: 15px; margin-left: 15px; }
+  .training-modal-backdrop { padding: 20px; align-items: center; }
+  .training-modal { padding: 26px; border-radius: 14px; box-shadow: 0 16px 48px rgb(0 0 0 / 20%); }
+}
+
 @media (min-width: 681px) {
   .directory-shell { min-height: 100vh; }
   .app-header { padding-right: 28px; padding-left: 28px; }
