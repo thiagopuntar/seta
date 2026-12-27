@@ -1,0 +1,11 @@
+{
+  "name": "Alvo | Gestão de atletas de tiro com arco",
+  "short_name": "Alvo",
+  "description": "Acompanhe atletas, treinos e resultados de tiro com arco.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f5ef",
+  "theme_color": "#102b23",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
