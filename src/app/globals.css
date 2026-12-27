@@ -17,7 +17,20 @@ body { min-height: 100vh; min-height: 100svh; margin: 0; background: var(--paper
 button, input, textarea { font: inherit; }
 button { -webkit-tap-highlight-color: transparent; }
 .directory-shell { position: relative; width: 100%; max-width: 680px; min-height: 100vh; min-height: 100svh; margin: 0 auto; padding-bottom: calc(92px + env(safe-area-inset-bottom)); background: var(--white); box-shadow: 0 0 36px rgb(16 43 35 / 5%); }
+.auth-shell { min-height: 100vh; min-height: 100svh; padding: 24px; display: grid; place-items: center; }
+.auth-card { width: min(100%, 420px); padding: 34px 28px 28px; border: 1px solid var(--line); border-radius: 16px; background: var(--white); box-shadow: 0 18px 48px rgb(16 43 35 / 8%); }
+.auth-brand { margin: 0 auto 15px; }
+.auth-kicker { color: var(--green-700); text-align: center; }
+.auth-card h1 { color: var(--green-950); text-align: center; }
+.auth-description { margin: 10px 0 27px; color: var(--muted); font-size: 14px; text-align: center; }
+.auth-form { display: grid; }
+.auth-form input { min-height: 48px; margin: 0 0 18px; padding: 0 13px; border: 1px solid #dce3dc; border-radius: 8px; background: white; color: var(--ink); font-size: 16px; }
+.auth-form input:focus { outline: 2px solid rgb(32 99 76 / 25%); border-color: var(--green-700); }
+.auth-submit { min-height: 48px; margin-top: 3px; border: 0; border-radius: 8px; background: var(--green-700); color: white; font-weight: 700; cursor: pointer; }
+.auth-submit:disabled, .save-button:disabled { opacity: .65; cursor: wait; }
 .app-header { min-height: 104px; padding: calc(15px + env(safe-area-inset-top)) 20px 16px; display: flex; align-items: center; justify-content: space-between; background: var(--green-950); color: var(--white); }
+.header-actions { display: flex; align-items: center; gap: 12px; }
+.sign-out-button { min-height: 40px; padding: 0 11px; border: 1px solid #547567; border-radius: 7px; background: transparent; color: #e1ebe4; font-size: 13px; font-weight: 700; cursor: pointer; }
 .header-brand { display: flex; align-items: center; gap: 12px; }
 .brand-mark { width: 44px; height: 44px; display: grid; place-items: center; flex: none; border: 2px solid var(--gold-500); border-radius: 50%; color: var(--gold-500); font-size: 13px; font-weight: 800; letter-spacing: .04em; }
 .brand-kicker { margin: 0 0 4px; color: #b5c8bd; font-size: 10px; font-weight: 700; letter-spacing: .15em; }

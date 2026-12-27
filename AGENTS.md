@@ -15,6 +15,11 @@
 - Start with server components. Add client components only when interaction or browser APIs require them.
 - PWA files belong in `public`; make offline behavior explicit and avoid caching private athlete data.
 
+## Commit shortcut
+- When the user sends `cc` as a standalone Codex prompt, treat it as an instruction to review and commit the current repository changes. Inspect `git status` and the diffs for tracked and untracked files, then stage the reviewable changes present in the working tree and commit them.
+- Exclude secrets, credentials, and clearly generated or unrelated artifacts. If a file cannot be reviewed or its inclusion is ambiguous, leave it unstaged and explain why.
+- Write a concise commit message using the Conventional Commits format (`type(scope): summary` when a scope is useful). Commit without asking for confirmation; report the message and any files left unstaged.
+
 ## Quality
 - Before finishing any task that changes the project, run the full verification suite:
   - `npm run lint`

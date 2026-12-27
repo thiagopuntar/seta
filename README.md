@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Seta
 
-## Getting Started
+Aplicação para organizar atletas de tiro com arco.
 
-First, run the development server:
+## Desenvolvimento
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Configure `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` no `.env.local` para conectar a aplicação.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Contas
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+O app aceita login com e-mail e senha. O e-mail é usado somente como identificador; o app não envia mensagens. O cadastro de contas é administrativo. A tabela `public.athletes` usa RLS para cada conta acessar somente os próprios registros.
 
-## Learn More
+No Supabase, em **Authentication → Sign In / Providers**, mantenha o provedor **Email** ativado e desative **Allow new users to sign up** e **Allow anonymous sign-ins**. Contas criadas pelo comando são confirmadas pela API administrativa e não recebem e-mail.
 
-To learn more about Next.js, take a look at the following resources:
+Para criar uma conta ou redefinir a senha de uma conta existente, preencha `SUPABASE_URL` e `SUPABASE_SECRET_KEY` em `.env.local` e execute:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run user:credentials
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+O comando pergunta o e-mail usado como identificador, cria a conta se ainda não existir ou redefine a senha se já existir. Se encontrar a conta antiga somente com telefone, oferece convertê-la para o e-mail e preservar os atletas vinculados. Ele gera uma senha aleatória de 24 caracteres e a mostra uma única vez no terminal. Anote e entregue a senha por um canal seguro. O comando exige um terminal interativo e não grava a senha em arquivo.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Nunca use a chave secreta em variáveis `NEXT_PUBLIC_` nem a publique em um repositório. O script administrativo lê a chave desse arquivo apenas no processo local.
