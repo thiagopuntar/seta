@@ -27,6 +27,8 @@ async function mockSupabase(page: Page) {
   await page.route("**/auth/v1/token?grant_type=password", (route) => route.fulfill({ json: authResponse }));
   await page.route("**/auth/v1/signup", (route) => route.fulfill({ json: authResponse }));
   const athleteWeeks = new Map<string, { arrows_volume: number }>();
+  await page.route("**/rest/v1/training_types**", (route) => route.fulfill({ json: [{ id: "training-type-technique", name: "Técnica" }, { id: "training-type-volume", name: "Volume" }] }));
+  await page.route("**/rest/v1/training_sessions**", (route) => route.fulfill({ json: [] }));
   await page.route("**/rest/v1/athlete_weeks**", async (route) => {
     const requestUrl = new URL(route.request().url());
     const startDate = requestUrl.searchParams.get("start_date")?.replace(/^eq\./, "") ?? "";
@@ -151,7 +153,7 @@ test("gerencia tipos de treino pelo menu do avatar", async ({ page }) => {
 test("abre os detalhes do atleta e permite iniciar um treino", async ({ page }) => {
   await signIn(page);
   await page.getByRole("link", { name: "Abrir detalhes de Mariana Costa" }).click();
-  await expect(page.locator(".week-label")).toHaveText(/^\d{2} a \d{2} [A-Z][a-z]{2}$/);
+  await expect(page.locator(".week-label")).toHaveText(/^\d{2} [A-Z][a-z]{2} a \d{2} [A-Z][a-z]{2}$/);
   const mondayHeading = page.getByRole("heading", { name: /^Seg \d{2}/ });
   await expect(mondayHeading).toBeVisible();
   await expect(mondayHeading).toHaveCSS("position", "sticky");
@@ -195,10 +197,56 @@ test("abre os detalhes do atleta e permite iniciar um treino", async ({ page }) 
   await expect(page.getByRole("button", { name: "Nenhum treino definido" }).first()).toBeVisible();
 
   await page.getByRole("button", { name: "Nenhum treino definido" }).first().click();
-  await expect(page.getByRole("dialog").getByRole("heading", { name: "Adicionar Treinamento" })).toBeVisible();
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "Adicionar treinamento" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Técnica/ })).toBeVisible();
   await page.getByRole("button", { name: "Fechar" }).click();
   await page.getByRole("button", { name: /^Adicionar treino da manhã de Seg \d{2}$/ }).click();
-  await expect(page.getByRole("dialog").getByRole("heading", { name: "Adicionar Treinamento" })).toBeVisible();
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "Adicionar treinamento" })).toBeVisible();
+});
+
+test("exclui um treino planejado da agenda", async ({ page }) => {
+  const trainingDate = await page.evaluate(() => {
+    const monday = new Date();
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    return [monday.getFullYear(), String(monday.getMonth() + 1).padStart(2, "0"), String(monday.getDate()).padStart(2, "0")].join("-");
+  });
+  let sessionExists = true;
+  await page.route("**/rest/v1/training_sessions**", async (route) => {
+    if (route.request().method() === "DELETE") {
+      sessionExists = false;
+      await route.fulfill({ status: 204, body: "" });
+      return;
+    }
+    await route.fulfill({ json: sessionExists ? [{ id: "training-session-1", athlete_id: "athlete-1", training_type_id: "training-type-technique", training_date: trainingDate, period: "morning", planned_arrows: 120, completed_arrows: null, training_types: { name: "Técnica" } }] : [] });
+  });
+
+  await signIn(page);
+  await page.getByRole("link", { name: "Abrir detalhes de Mariana Costa" }).click();
+  await expect(page.getByRole("button", { name: "Técnica 120 planejadas" })).toBeVisible();
+  await page.getByRole("button", { name: "Excluir treino Técnica" }).click();
+  await expect(page.getByRole("button", { name: "Nenhum treino definido" }).first()).toBeVisible();
+  expect(sessionExists).toBe(false);
+});
+
+test("mantém o treino na agenda e informa falha ao excluir", async ({ page }) => {
+  const trainingDate = await page.evaluate(() => {
+    const monday = new Date();
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    return [monday.getFullYear(), String(monday.getMonth() + 1).padStart(2, "0"), String(monday.getDate()).padStart(2, "0")].join("-");
+  });
+  await page.route("**/rest/v1/training_sessions**", async (route) => {
+    if (route.request().method() === "DELETE") {
+      await route.fulfill({ status: 500, json: { message: "Falha simulada" } });
+      return;
+    }
+    await route.fulfill({ json: [{ id: "training-session-1", athlete_id: "athlete-1", training_type_id: "training-type-technique", training_date: trainingDate, period: "morning", planned_arrows: 120, completed_arrows: null, training_types: { name: "Técnica" } }] });
+  });
+
+  await signIn(page);
+  await page.getByRole("link", { name: "Abrir detalhes de Mariana Costa" }).click();
+  await page.getByRole("button", { name: "Excluir treino Técnica" }).click();
+  await expect(page.locator(".training-page-error[role='alert']")).toHaveText("Não foi possível excluir o treino. Tente novamente.");
+  await expect(page.getByRole("button", { name: "Técnica 120 planejadas" })).toBeVisible();
 });
 
 test("mantém uma meta independente para cada semana", async ({ page }) => {

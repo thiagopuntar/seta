@@ -36,6 +36,12 @@ export interface Database {
         Update: { comments?: string; created_at?: string; id?: string; name?: string; owner_id?: string; updated_at?: string };
         Relationships: [];
       };
+      training_sessions: {
+        Row: { id: string; athlete_id: string; training_type_id: string; training_date: string; period: string; planned_arrows: number; completed_arrows: number | null; completed_at: string | null; created_at: string; updated_at: string };
+        Insert: { id?: string; athlete_id: string; training_type_id: string; training_date: string; period: string; planned_arrows: number; completed_arrows?: number | null; completed_at?: string | null; created_at?: string; updated_at?: string };
+        Update: { completed_arrows?: number | null; completed_at?: string | null; planned_arrows?: number; period?: string; training_date?: string; training_type_id?: string };
+        Relationships: [];
+      };
       athlete_weeks: {
         Row: {
           arrows_volume: number;

@@ -123,6 +123,29 @@ h2 { margin: 0; color: var(--green-950); font-size: 23px; letter-spacing: -.03em
 .training-empty span { margin-top: 8px; color: #5e6e63; font-size: 13px; font-weight: 600; }
 .training-modal-backdrop { position: fixed; z-index: 10; inset: 0; padding: 0; display: grid; align-items: end; justify-items: center; background: rgb(10 25 19 / 54%); animation: modal-backdrop-in 180ms ease-out both; }
 .training-modal { width: min(100%, 480px); min-height: 190px; padding: 24px 20px calc(22px + env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; background: white; box-shadow: 0 -8px 36px rgb(0 0 0 / 16%); animation: modal-sheet-in 260ms cubic-bezier(.2,.8,.2,1) both; }
+.training-picker-modal { max-height: min(88svh, 760px); overflow-y: auto; overscroll-behavior: contain; }
+.training-type-search { width: 100%; min-height: 50px; margin: 0 0 12px; padding: 0 13px; border: 1px solid #dce3dc; border-radius: 9px; font-size: 16px; }
+.training-type-options { max-height: 30svh; overflow-y: auto; border: 1px solid var(--line); border-radius: 9px; }
+.training-type-option { width: 100%; min-height: 52px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; border: 0; border-bottom: 1px solid var(--line); background: white; color: var(--ink); text-align: left; cursor: pointer; }
+.training-type-option span { color: var(--green-700); font-weight: 700; }
+.training-draft { min-height: 56px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); }
+.training-draft span { flex: 1; font-weight: 700; }
+.training-draft input { width: 88px; height: 44px; border: 1px solid #dce3dc; border-radius: 8px; padding: 0 8px; font-size: 16px; }
+.training-draft button { width: 42px; height: 42px; border: 0; background: transparent; color: #9d3630; font-size: 24px; }
+.planned-training-list { margin: 0; padding: 0; list-style: none; }
+.planned-training-row { min-height: 58px; display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+.planned-training { width: 100%; min-height: 58px; padding: 8px 6px; display: flex; align-items: center; gap: 10px; border: 0; border-bottom: 1px solid var(--line); background: white; color: var(--ink); text-align: left; cursor: pointer; }
+.planned-training-row .planned-training { flex: 1; border-bottom: 0; }
+.planned-training-delete { min-width: 58px; min-height: 42px; margin-left: 4px; padding: 0 8px; border: 1px solid #ead7d4; border-radius: 8px; background: #fffafa; color: #963f38; font-size: 12px; font-weight: 700; cursor: pointer; }
+.planned-training-delete:disabled { opacity: .55; cursor: wait; }
+.training-page-error { margin: 14px 18px; }
+.training-check { width: 24px; height: 24px; display: grid; place-items: center; flex: none; border: 1px solid #b7c7ba; border-radius: 6px; color: white; }
+.planned-training.is-complete .training-check { border-color: var(--green-700); background: var(--green-700); }
+.planned-training-copy { display: flex; flex: 1; flex-direction: column; gap: 3px; }
+.planned-training-copy small { color: var(--muted); font-size: 12px; }
+.planned-training.is-complete strong { color: #768278; text-decoration: line-through; }
+.completion-backdrop { align-items: center; padding: 20px; }
+.completion-modal { min-height: auto; border-radius: 14px; }
 .training-modal-heading { display: flex; align-items: center; justify-content: space-between; }
 .training-modal-heading h2 { font-size: 22px; }
 .week-goal-modal { min-height: 0; }
